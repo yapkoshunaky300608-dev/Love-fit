@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>FitSlot – Prototipe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef2ff;--card:#fff;--ink:#0b1a4a;--mut:#4b5a8f;--acc:#0a7ea4;--acc2:#6d52e8;--on:#fff;--line:#d3dcff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1a4a;--card:#172b73;--ink:#fff;--mut:#d3dcff;--acc:#5be3ff;--acc2:#9a82ff;--on:#0b1a4a;--line:#2c428f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1a4a;--card:#172b73;--ink:#fff;--mut:#d3dcff;--acc:#5be3ff;--acc2:#9a82ff;--on:#0b1a4a;--line:#2c428f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.app{max-width:440px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:22px;margin:4px 0}h2{font-size:18px;margin:0 0 8px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{background:var(--acc);color:var(--on);border:0;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 12px;cursor:pointer}
+.chip.on{background:var(--acc2);color:#fff;border-color:var(--acc2)}
+.slot{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.slot.pick{border-color:var(--acc);outline:2px solid var(--acc)}
+.cls{background:rgba(109,82,232,.18);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:14px;display:flex;justify-content:space-between}
+input[type=time],input[type=text],textarea{background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px;width:100%}
+input[type=range]{width:100%;accent-color:var(--acc2)}
+.big{font-size:56px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0}
+.stat{flex:1;min-width:90px;text-align:center}.stat b{font-size:26px;display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav div{max-width:440px;margin:0 auto;display:flex;gap:4px}
+nav button{flex:1;background:none;border:0;border-radius:12px;padding:8px 2px;font-size:12px;cursor:pointer;color:var(--mut)}
+nav button.on{background:var(--acc2);color:#fff;font-weight:700}
+nav span{display:block;font-size:20px}
+.ok{color:var(--acc);font-weight:700}.note{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>FitSlot</h1>
+  <main id="v"></main>
+</div>
+<nav><div id="nav"></div></nav>
+<script>
+var DAYS=["Sen","Sel","Rab","Kam","Jum"];
+var cls=[[["Histologi","08:00","10:30"],["Praktikum","13:00","15:00"]],[["Biokimia","09:00","12:00"],["Praktikum","13:30","16:00"]],[["Kuliah","08:00","11:00"],["Tutorial","14:00","16:30"]],[["Kuliah","07:30","10:00"],["Kuliah","12:00","14:00"]],[["Kuliah","10:00","12:00"]]];
+var W=[
+ {n:"Peregangan leher dan bahu",m:10,l:"ringan",s:["Putar bahu 10 kali","Tarik lengan silang 20 detik per sisi","Tundukkan kepala ke kiri dan kanan","Tarik napas dalam 5 kali"]},
+ {n:"Jalan cepat keliling kampus",m:15,l:"ringan",s:["Jalan cepat ritme stabil","Ayunkan lengan","Atur napas lewat hidung"]},
+ {n:"Sirkuit tanpa alat",m:15,l:"sedang",s:["Squat 15 kali","Push-up (lutut boleh) 10 kali","Plank 30 detik","Jumping jack 30 detik","Ulangi 3 putaran"]},
+ {n:"Kardio ringan di tempat",m:10,l:"sedang",s:["High knee 30 detik","Skipping di tempat 30 detik","Istirahat 15 detik","Ulangi 6 putaran"]}];
+var Q=[{q:"Kapan waktu terbaik berolahraga saat jadwal padat?",o:["Menunggu libur panjang","Menyelipkan sesi 10–15 menit di slot kosong","Hanya jika tugas sudah selesai semua"],a:1},
+ {q:"Kamu sangat lelah setelah kuliah. Apa langkah yang tepat?",o:["Batal total","Pilih intensitas ringan seperti peregangan","Paksa latihan berat"],a:1}];
+var S={tab:0,day:0,pick:null,lvl:null,lelah:3,mood:"Biasa",sel:0,left:0,tot:0,run:false,demo:true,log:[],jurnal:[],quiz:{},t:null};
+var $=function(i){return document.getElementById(i)};
+function mn(t){var p=t.split(":");return +p[0]*60+ +p[1]}
+function hm(m){return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function slots(d){var c=cls[d].slice().sort(function(a,b){return mn(a[1])-mn(b[1])}),cur=420,o=[];
+ c.forEach(function(x){if(mn(x[1])-cur>=20)o.push([cur,mn(x[1])]);cur=Math.max(cur,mn(x[2]))});
+ if(1200-cur>=20)o.push([cur,1200]);return o}
+function nav(){var T=[["📅","Jadwal"],["⚡","Energi"],["🏃","Latihan"],["📝","Refleksi"]];
+ $("nav").innerHTML=T.map(function(t,i){return '<button class="'+(S.tab==i?"on":"")+'" onclick="go('+i+')"><span>'+t[0]+'</span>'+t[1]+'</button>'}).join("")}
+function go(i){S.tab=i;draw()}
+function draw(){nav();$("v").innerHTML=[vJ,vE,vL,vR][S.tab]()}
+function vJ(){var sl=slots(S.day);
+ return '<div class="card"><h2>1. Sinkron jadwal</h2><div class="row">'+DAYS.map(function(d,i){return '<button class="chip '+(S.day==i?"on":"")+'" onclick="S.day='+i+';S.pick=null;draw()">'+d+'</button>'}).join("")+'</div>'+
+ cls[S.day].map(function(c,i){return '<div class="cls"><span>'+c[0]+'</span><span>'+c[1]+'–'+c[2]+' <a href="#" onclick="rm('+i+');return false" style="color:inherit">hapus</a></span></div>'}).join("")+
+ '<p class="note">Tambah kuliah atau tugas:</p><div class="row"><input id="nl" type="text" placeholder="Nama kegiatan" style="flex:2;min-width:120px"><input id="ns" type="time" value="16:30" style="flex:1"><input id="ne" type="time" value="18:00" style="flex:1"><button class="btn" onclick="add()">Tambah</button></div></div>'+
+ '<div class="card"><h2>Slot kosong</h2>'+(sl.length?sl.map(function(s,i){var L=s[1]-s[0];return '<div class="slot '+(S.pick&&S.pick[0]==s[0]&&S.pick[2]==S.day?"pick":"")+'"><span>'+hm(s[0])+'–'+hm(s[1])+' ('+L+' menit)</span><button class="btn alt" onclick="pk('+i+')">Pilih</button></div>'}).join(""):'<p class="note">Tidak ada slot. Coba hapus satu kegiatan.</p>')+
+ (S.pick?'<p class="ok">Slot terpilih: '+DAYS[S.pick[2]]+' '+hm(S.pick[0])+'. Lanjut ke Energi.</p>':'')+'</div>'}
+function rm(i){cls[S.day].splice(i,1);draw()}
+function add(){var l=$("nl").value.trim()||"Kegiatan",s=$("ns").value,e=$("ne").value;if(!s||!e||mn(e)<=mn(s))return;cls[S.day].push([l,s,e]);draw()}
+function pk(i){var s=slots(S.day)[i];S.pick=[Math.min(s[0]+10,s[1]-15),s[1],S.day];draw()}
+function vE(){var lv=S.lelah>=4?"ringan":S.lelah<=2?"sedang":null;
+ return '<div class="card"><h2>2. Cek energi</h2><p class="sub">Seberapa lelah kamu sekarang? <b id="lv">'+S.lelah+'</b> dari 5</p><input type="range" min="1" max="5" value="'+S.lelah+'" oninput="S.lelah=+this.value;$(\'lv\').textContent=this.value"><div class="row" style="margin-top:12px">'+
+ ["Semangat","Biasa","Stres","Ngantuk"].map(function(m){return '<button class="chip '+(S.mood==m?"on":"")+'" onclick="S.mood=\''+m+'\';draw()">'+m+'</button>'}).join("")+'</div><button class="btn" style="margin-top:14px" onclick="rec()">Lihat rekomendasi</button></div>'+
+ (S.lvl?'<div class="card"><h2>Rekomendasi hari ini</h2><p>Intensitas <b class="ok">'+S.lvl+'</b>. '+(S.lvl=="ringan"?"Kamu sedang lelah, jadi pilih gerakan lembut agar tetap konsisten tanpa memaksa.":"Energimu cukup baik, jadi kamu bisa mencoba sirkuit singkat.")+'</p><button class="btn" onclick="go(2)">Mulai latihan</button></div>':'')}
+function rec(){S.lvl=S.lelah>=4||S.mood=="Ngantuk"||S.mood=="Stres"&&S.lelah>=3?"ringan":"sedang";draw()}
+function vL(){var lv=S.lvl||"ringan",w=W.filter(function(x){return x.l==lv}),cur=w[S.sel%w.length];
+ return '<div class="card"><h2>3. Latihan mikro</h2><div class="row">'+["ringan","sedang"].map(function(l){return '<button class="chip '+(lv==l?"on":"")+'" onclick="S.lvl=\''+l+'\';S.sel=0;stop();draw()">'+l+'</button>'}).join("")+'</div>'+
+ w.map(function(x,i){return '<div class="slot '+(S.sel%w.length==i?"pick":"")+'"><span>'+x.n+' ('+x.m+' menit)</span><button class="btn alt" onclick="S.sel='+i+';stop();draw()">Pilih</button></div>'}).join("")+'</div>'+
+ '<div class="card"><div class="big" id="tm">'+(S.run||S.left?clk():cur.m+":00")+'</div><div class="bar"><i id="pb" style="width:'+(S.tot?100-S.left/S.tot*100:0)+'%"></i></div><ol>'+cur.s.map(function(s){return '<li>'+s+'</li>'}).join("")+'</ol>'+
+ '<div class="row"><button class="btn" onclick="tog('+cur.m+',\''+cur.n+'\')">'+(S.run?"Jeda":S.left?"Lanjut":"Mulai")+'</button><button class="btn alt" onclick="stop();draw()">Reset</button><label class="note"><input type="checkbox" '+(S.demo?"checked":"")+' onchange="S.demo=this.checked"> Mode demo cepat</label></div></div>'}
+function clk(){var m=Math.floor(S.left/60),s=S.left%60;return m+":"+String(s).padStart(2,"0")}
+function tog(m,n){if(S.run){stop();draw();return}
+ if(!S.left){S.tot=S.left=S.demo?m*3:m*60}
+ S.run=true;S.t=setInterval(function(){S.left--;if(S.left<=0){var nm=n;stop();S.left=0;S.tot=0;S.log.push({n:nm,d:DAYS[S.day]});S.tab=3;draw();return}
+  $("tm").textContent=clk();$("pb").style.width=(100-S.left/S.tot*100)+"%"},1000);draw()}
+function stop(){clearInterval(S.t);S.run=false;if(arguments.length==0||true){}}
+function vR(){var n=S.log.length,p=Math.min(100,Math.round(n/3*100));
+ return '<div class="card"><h2>4. Refleksi dan evaluasi</h2><div class="row"><div class="stat"><b>'+n+'/3</b><span class="note">sesi minggu ini</span></div><div class="stat"><b>'+n+'</b><span class="note">streak</span></div><div class="stat"><b>'+S.jurnal.length+'</b><span class="note">jurnal</span></div></div><div class="bar" style="margin-top:10px"><i style="width:'+p+'%"></i></div>'+(n>=3?'<p class="ok">Target 3 sesi tercapai!</p>':'<p class="note">Target: 3 sesi per minggu.</p>')+'</div>'+
+ '<div class="card"><h2>Kuis mini</h2>'+Q.map(function(q,i){return '<p><b>'+q.q+'</b></p>'+q.o.map(function(o,j){var a=S.quiz[i];var c=a==null?"":j==q.a?"ok":a==j?"note":"";return '<div class="slot" style="cursor:pointer" onclick="S.quiz['+i+']='+j+';draw()"><span class="'+c+'">'+o+(a!=null&&j==q.a?" ✓":"")+'</span></div>'}).join("")}).join("")+'</div>'+
+ '<div class="card"><h2>Jurnal singkat</h2><textarea id="jr" rows="3" placeholder="Apa yang kamu rasakan setelah latihan?"></textarea><button class="btn" style="margin-top:8px" onclick="sv()">Simpan</button>'+S.jurnal.map(function(j){return '<div class="cls"><span>'+j+'</span></div>'}).join("")+'</div>'}
+function sv(){var v=$("jr").value.trim();if(v){S.jurnal.push(v);draw()}}
+draw();
+</script>
+</body>
+</html>
